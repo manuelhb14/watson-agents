@@ -1,0 +1,404 @@
+# watsonx Orchestrate MCP Toolkit Setup
+
+This repository contains configuration for importing and using MCP (Model Context Protocol) toolkits in watsonx Orchestrate.
+
+## Current MCP Toolkits
+
+### 1. GitHub Copilot MCP
+
+Enables GitHub repository operations including creating issues, managing pull requests, and more.
+
+### 2. Supabase MCP
+
+Provides database operations for Supabase projects.
+
+---
+
+## Setup Instructions
+
+### Prerequisites
+
+- [uv](https://docs.astral.sh/uv/) installed (Python package manager)
+- watsonx Orchestrate ADK accessible via uv
+
+---
+
+## Quick Setup (Automated)
+
+The easiest way to set up both MCP toolkits is using the provided scripts:
+
+**1. Configure your credentials:**
+
+```bash
+# Copy the example file
+cp .env.example .env
+
+# Edit .env and add your actual tokens
+nano .env
+```
+
+**2. Run the setup scripts:**
+
+```bash
+# Set up GitHub Copilot MCP
+bash scripts/setup-github.sh
+
+# Set up Supabase MCP
+bash scripts/setup-supabase.sh
+```
+
+That's it! The scripts will handle all the imports and credential configuration automatically.
+
+---
+
+## Manual Setup (Step-by-Step)
+
+If you prefer to set up manually or need to troubleshoot, follow these detailed steps:
+
+### Environment Variables Setup
+
+Create a `.env` file in the root directory with your credentials:
+
+```bash
+cp .env.example .env
+```
+
+Then edit `.env` and add your actual tokens:
+
+```bash
+# Watsonx Orchestrate Configuration
+ORCHESTRATE_API_KEY=your_orchestrate_api_key
+
+# GitHub Copilot MCP Configuration
+GITHUB_TOKEN=your_actual_github_token
+
+# Supabase MCP Configuration
+SUPABASE_PROJECT_REF=rdvjbhyasktribzraiuq
+SUPABASE_ACCESS_TOKEN=your_actual_supabase_token
+```
+
+**Note:** The `.env` file is ignored by git to keep your credentials secure.
+
+### 1. GitHub Copilot MCP Setup
+
+**Connection File:** `connections/github.yaml`
+
+Step 1: Import the connection
+
+```bash
+orchestrate connections import -f connections/github.yaml
+```
+
+Step 2: Set your GitHub credentials
+
+```bash
+orchestrate connections set-credentials -a github_mcp --env draft -e "Authorization=Bearer your_github_personal_access_token"
+```
+
+Step 3: Import the GitHub Copilot toolkit
+
+```bash
+orchestrate toolkits import \
+  --kind mcp \
+  --name github-copilot \
+  --description "GitHub Copilot MCP toolkit" \
+  --url "https://api.githubcopilot.com/mcp/" \
+  --transport "streamable_http" \
+  --tools "*" \
+  --app-id "github_mcp"
+```
+
+**Available Tools (40 total):**
+
+- `github-copilot:add_comment_to_pending_review` - Add review comment to the requester's latest pending pull request review
+- `github-copilot:add_issue_comment` - Add a comment to a specific issue in a GitHub repository
+- `github-copilot:assign_copilot_to_issue` - Assign Copilot to a specific issue to create a PR with source code changes
+- `github-copilot:create_branch` - Create a new branch in a GitHub repository
+- `github-copilot:create_or_update_file` - Create or update a single file in a GitHub repository
+- `github-copilot:create_pull_request` - Create a new pull request in a GitHub repository
+- `github-copilot:create_repository` - Create a new GitHub repository in your account or organization
+- `github-copilot:delete_file` - Delete a file from a GitHub repository
+- `github-copilot:fork_repository` - Fork a GitHub repository to your account or organization
+- `github-copilot:get_commit` - Get details for a commit from a GitHub repository
+- `github-copilot:get_file_contents` - Get the contents of a file or directory from a GitHub repository
+- `github-copilot:get_label` - Get a specific label from a repository
+- `github-copilot:get_latest_release` - Get the latest release in a GitHub repository
+- `github-copilot:get_me` - Get details of the authenticated GitHub user
+- `github-copilot:get_release_by_tag` - Get a specific release by its tag name in a GitHub repository
+- `github-copilot:get_tag` - Get details about a specific git tag in a GitHub repository
+- `github-copilot:get_team_members` - Get member usernames of a specific team in an organization
+- `github-copilot:get_teams` - Get details of the teams the user is a member of
+- `github-copilot:issue_read` - Get information about a specific issue in a GitHub repository
+- `github-copilot:issue_write` - Create a new or update an existing issue in a GitHub repository
+- `github-copilot:list_branches` - List branches in a GitHub repository
+- `github-copilot:list_commits` - Get list of commits of a branch in a GitHub repository
+- `github-copilot:list_issue_types` - List supported issue types for repository owner (organization)
+- `github-copilot:list_issues` - List issues in a GitHub repository with pagination support
+- `github-copilot:list_pull_requests` - List pull requests in a GitHub repository
+- `github-copilot:list_releases` - List releases in a GitHub repository
+- `github-copilot:list_tags` - List git tags in a GitHub repository
+- `github-copilot:merge_pull_request` - Merge a pull request in a GitHub repository
+- `github-copilot:pull_request_read` - Get information on a specific pull request in a GitHub repository
+- `github-copilot:pull_request_review_write` - Create and/or submit, delete review of a pull request
+- `github-copilot:push_files` - Push multiple files to a GitHub repository in a single commit
+- `github-copilot:request_copilot_review` - Request a GitHub Copilot code review for a pull request
+- `github-copilot:search_code` - Search code across all GitHub repositories using GitHub's native search engine
+- `github-copilot:search_issues` - Search for issues in GitHub repositories
+- `github-copilot:search_pull_requests` - Search for pull requests in GitHub repositories
+- `github-copilot:search_repositories` - Find GitHub repositories by name, description, readme, topics, or metadata
+- `github-copilot:search_users` - Find GitHub users by username, real name, or profile information
+- `github-copilot:sub_issue_write` - Add a sub-issue to a parent issue in a GitHub repository
+- `github-copilot:update_pull_request` - Update an existing pull request in a GitHub repository
+- `github-copilot:update_pull_request_branch` - Update the branch of a pull request with latest changes
+
+---
+
+### 2. Supabase MCP Setup
+
+**Connection File:** `connections/supabase.yaml`
+
+**Project Reference:** `rdvjbhyasktribzraiuq`
+
+Step 1: Import the connection
+
+```bash
+orchestrate connections import -f connections/supabase.yaml
+```
+
+Step 2: Set your Supabase credentials
+
+```bash
+orchestrate connections set-credentials -a supabase_mcp --env draft \
+  -e "SUPABASE_PROJECT_REF=rdvjbhyasktribzraiuq" \
+  -e "Authorization=Bearer your_supabase_access_token"
+```
+
+Step 3: Import the Supabase toolkit
+
+```bash
+orchestrate toolkits import \
+  --kind mcp \
+  --name supabase \
+  --description "Supabase MCP toolkit for database operations" \
+  --url "https://mcp.supabase.com/mcp?project_ref=rdvjbhyasktribzraiuq" \
+  --transport "streamable_http" \
+  --tools "*" \
+  --app-id "supabase_mcp"
+```
+
+**Available Tools (20 total):**
+
+- `supabase:apply_migration` - Applies a migration to the database for DDL operations
+- `supabase:create_branch` - Creates a development branch on a Supabase project
+- `supabase:delete_branch` - Deletes a development branch
+- `supabase:deploy_edge_function` - Deploys an Edge Function to a Supabase project
+- `supabase:execute_sql` - Executes raw SQL in the Postgres database
+- `supabase:generate_typescript_types` - Generates TypeScript types for a project
+- `supabase:get_advisors` - Gets a list of advisory notices for security vulnerabilities or performance improvements
+- `supabase:get_anon_key` - Gets the anonymous API key for a project
+- `supabase:get_edge_function` - Retrieves file contents for an Edge Function
+- `supabase:get_logs` - Gets logs for a Supabase project by service type (last 24 hours)
+- `supabase:get_project_url` - Gets the API URL for a project
+- `supabase:list_branches` - Lists all development branches with status information
+- `supabase:list_edge_functions` - Lists all Edge Functions in a Supabase project
+- `supabase:list_extensions` - Lists all extensions in the database
+- `supabase:list_migrations` - Lists all migrations in the database
+- `supabase:list_tables` - Lists all tables in one or more schemas
+- `supabase:merge_branch` - Merges migrations and edge functions from development branch to production
+- `supabase:rebase_branch` - Rebases a development branch on production to handle migration drift
+- `supabase:reset_branch` - Resets migrations of a development branch (data/schema changes will be lost)
+- `supabase:search_docs` - Search the Supabase documentation using GraphQL
+
+---
+
+## Agents
+
+### 1. GitHub Issue Creator Agent
+
+**File:** `agents/github-issue-creator.yaml`
+
+An agent that creates GitHub issues using the GitHub Copilot MCP toolkit.
+
+**Quick import:**
+
+```bash
+bash scripts/import-github-agent.sh
+```
+
+Or manually:
+
+```bash
+orchestrate agents import -f agents/github-issue-creator.yaml
+```
+
+**Test the agent:**
+
+```bash
+orchestrate chat start
+```
+
+Then ask: "Create a new issue in owner/repo with title 'Bug report' and description 'Fix authentication error'"
+
+---
+
+### 2. Supabase Table Reader Agent
+
+**File:** `agents/supabase-table-reader.yaml`
+
+A simple agent that reads data from Supabase database tables and returns formatted results.
+
+**Quick import:**
+
+```bash
+bash scripts/import-supabase-agent.sh
+```
+
+Or manually:
+
+```bash
+orchestrate agents import -f agents/supabase-table-reader.yaml
+```
+
+**Test the agent:**
+
+```bash
+orchestrate chat start
+```
+
+Example queries:
+
+- "List all tables in the database"
+- "Show me the first 10 records from the users table"
+- "Count how many records are in the products table"
+
+---
+
+## Useful Commands
+
+### List all toolkits
+
+```bash
+orchestrate toolkits list -v
+```
+
+### List all tools (including from toolkits)
+
+```bash
+orchestrate tools list -v
+```
+
+### List all connections
+
+```bash
+orchestrate connections list
+```
+
+**Note:** This shows connection configurations (app IDs, types, environments) but not the actual credential values for security reasons.
+
+### List all agents
+
+```bash
+orchestrate agents list -v
+```
+
+### Remove a toolkit
+
+```bash
+orchestrate toolkits remove -n toolkit-name
+```
+
+---
+
+## File Structure
+
+```
+watsonx-agents/
+├── agents/
+│   ├── github-issue-creator.yaml     # GitHub issue creator agent
+│   └── supabase-table-reader.yaml    # Supabase table reader agent
+├── connections/
+│   ├── github.yaml                   # GitHub connection configuration
+│   └── supabase.yaml                 # Supabase connection configuration
+├── scripts/
+│   ├── setup-github.sh               # Automated GitHub setup script
+│   ├── setup-supabase.sh             # Automated Supabase setup script
+│   ├── import-github-agent.sh        # Import GitHub agent helper
+│   └── import-supabase-agent.sh      # Import Supabase agent helper
+├── .env                              # Your credentials (not committed)
+├── .env.example                      # Template for credentials
+├── .gitignore                        # Git ignore file
+└── README.md                         # This file
+```
+
+---
+
+## Credentials Required
+
+### Watsonx Orchestrate
+
+- **ORCHESTRATE_API_KEY**: Your watsonx Orchestrate API key
+  - Get it from your watsonx Orchestrate instance settings
+  - Required for authenticating with the platform
+
+### GitHub
+
+- **GITHUB_TOKEN**: Personal access token with appropriate permissions
+  - Get it from: https://github.com/settings/tokens
+  - Required scopes: `repo` (for private repos) or `public_repo` (for public repos)
+
+### Supabase
+
+- **SUPABASE_PROJECT_REF**: `rdvjbhyasktribzraiuq`
+- **SUPABASE_ACCESS_TOKEN**: Your Supabase access token
+  - Get it from: https://supabase.com/dashboard/project/rdvjbhyasktribzraiuq/settings/api
+
+---
+
+## Troubleshooting
+
+### Toolkit Already Exists Error
+
+If you get an error like `[ERROR] - Existing toolkit found with name 'toolkit-name'`:
+
+Toolkits cannot be updated directly. You must remove the existing toolkit first:
+
+```bash
+orchestrate toolkits remove -n toolkit-name
+# Then run the import command again
+```
+
+The setup scripts automatically handle this by checking for and removing existing toolkits before importing.
+
+### Connection Issues
+
+If you get an `UnboundLocalError` when importing toolkits, ensure:
+
+1. The `--description` flag is provided (required)
+2. You have the latest version of the ADK
+3. The connection exists before importing the toolkit
+
+### Tool Not Found
+
+List all available tools after importing a toolkit:
+
+```bash
+orchestrate tools list | grep -i "toolkit-name"
+```
+
+### Update a Toolkit
+
+To update a toolkit, remove it first and then reimport:
+
+```bash
+orchestrate toolkits remove -n toolkit-name
+# Then run the import command again
+```
+
+---
+
+## Resources
+
+- [watsonx Orchestrate Documentation](https://developer.watson-orchestrate.ibm.com/)
+- [MCP Protocol Specification](https://modelcontextprotocol.io/)
+- [GitHub Copilot MCP](https://github.com/github/github-copilot-mcp)
+- [Supabase MCP](https://supabase.com/docs/guides/ai/mcp)

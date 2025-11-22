@@ -1,3 +1,7 @@
+# Environment files
+.env
+.env.local
+
 # Python-generated files
 __pycache__/
 *.py[oc]
@@ -8,3 +12,13 @@ wheels/
 
 # Virtual environments
 .venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
