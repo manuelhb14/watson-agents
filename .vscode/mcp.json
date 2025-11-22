@@ -1,0 +1,8 @@
+{
+    "servers": {
+        "wxo-docs": {
+            "type": "http",
+            "url": "https://developer.watson-orchestrate.ibm.com/mcp"
+        }
+    }
+}
