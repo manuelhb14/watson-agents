@@ -223,7 +223,7 @@ starter_prompts:
     - id: develop_from_scratch
       title: Develop Code
       subtitle: Write new code based on requirements
-      prompt: I need to add a new module/feature to owner/repository. Here's what it should do: [describe requirements]. Please analyze the codebase and implement it.
+      prompt: "I need to add a new module/feature to owner/repository. Here's what it should do: [describe requirements]. Please analyze the codebase and implement it."
 
 config:
   hidden: false
