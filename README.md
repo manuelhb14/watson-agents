@@ -399,6 +399,92 @@ orchestrate connections list
 
 ### List all agents
 
+---
+
+## Slack Integration
+
+### Slack CLI Helper (Direct API Usage)
+
+Use `tools/slack.py` to send and read messages directly via Slack Web API.
+
+**Setup:**
+
+```bash
+bash scripts/setup-slack.sh
+```
+
+**Usage:**
+
+```bash
+# Send a message
+uv run tools/slack.py send C09UN3F16LE --text "Hello from CLI!"
+
+# Read recent messages
+uv run tools/slack.py read C09UN3F16LE
+```
+
+---
+
+### Slack Agent (watsonx Orchestrate)
+
+An agent that can send and read Slack messages using watsonx Orchestrate tools.
+
+**File:** `agents/slack-messenger.yaml`
+
+**Setup:**
+
+```bash
+# Complete setup (imports tools and agent)
+bash scripts/setup-slack-agent.sh
+
+# Or manually:
+bash scripts/import-slack-tools.sh
+bash scripts/import-slack-agent.sh
+```
+
+**Available Tools:**
+
+- `slack_send_message`: Send a message to a Slack channel
+- `slack_read_messages`: Read recent messages from a Slack channel
+
+**Test the agent:**
+
+If Docker is available locally:
+
+```bash
+uv run orchestrate chat start
+```
+
+Or use the watsonx Orchestrate UI to interact with the `slack_messenger` agent.
+
+**Example queries:**
+
+- "Send a message to #shareholders saying Hello from the agent!"
+- "Read the last 5 messages from #shareholders"
+- "Send a test message to channel C09UN3F16LE"
+
+**Getting your Slack Bot Token:**
+
+1. Create a Slack app at <https://api.slack.com/apps> → **Create New App** → **From scratch**
+2. Go to **OAuth & Permissions** → **Bot Token Scopes** and add:
+   - `chat:write` (to send messages)
+   - `channels:history` (to read public channel messages)
+   - `channels:read` (optional, to list channels by name)
+3. Click **Install to Workspace** and copy the **Bot User OAuth Token** (starts with `xoxb-`)
+4. Add it to your `.env` file:
+
+```bash
+SLACK_BOT_TOKEN=xoxb-your-token-here
+```
+
+**Important Notes:**
+
+- The bot **must be invited** to channels before it can read/send messages there. Use `/invite @wxo` in Slack.
+- External dependencies (`slack-sdk`, `python-dotenv`) are automatically installed via `tools/slack_requirements.txt` when importing tools.
+- If your workspace requires admin approval, ask an admin to install/approve the app.
+
+---
+
 ```bash
 orchestrate agents list -v
 ```
@@ -467,6 +553,17 @@ watsonx-agents/
   - Your Vercel team/account slug
 - **VERCEL_PROJECT_SLUG**: `watsonx-test-app`
   - Your Vercel project identifier
+
+### Slack
+
+- **SLACK_BOT_TOKEN**: Bot User OAuth Token for your Slack app (starts with `xoxb-`)
+  - Add to your `.env` or export locally:
+
+```bash
+export SLACK_BOT_TOKEN="xoxb-..."
+```
+
+If your workspace requires admin approval, ask an admin to install/approve the app and provide the token or whitelist it.
 
 ---
 
