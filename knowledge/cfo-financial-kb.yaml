@@ -1,0 +1,17 @@
+spec_version: v1
+name: cfo_financial_constants
+description: Financial constants, pricing models, token costs, user retention metrics, and formulas for CFO analysis including AI model pricing, infrastructure costs, and business impact calculations
+documents:
+  - path: cfo-financial-constants.txt
+    url: cfo-financial-constants.txt
+conversational_search_tool:
+  query_source: Agent
+  generation:
+    enabled: true
+    llm: watsonx/meta-llama/llama-3-2-90b-vision-instruct
+  retrieval:
+    retrieval_confidence_threshold: "0.5"
+    max_docs_passed_to_llm: 5
+  citations:
+    citations_shown: 3
+
