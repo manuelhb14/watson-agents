@@ -1,8 +1,73 @@
-# watsonx Orchestrate MCP Toolkit Setup
+# watsonx Orchestrate Multi-Agent System
 
-This repository contains configuration for importing and using MCP (Model Context Protocol) toolkits in watsonx Orchestrate.
+This repository contains a sophisticated multi-agent AI system built with IBM watsonx Orchestrate, featuring specialized agents coordinated by an intelligent Master Orchestrator.
 
-## Current MCP Toolkits
+## 🎯 Master Orchestrator
+
+The **Master Orchestrator** is the capstone agent that intelligently coordinates all specialized agents to handle complex software engineering workflows. It analyzes requests, determines which agents are needed, delegates tasks, tracks progress, resolves conflicts, and synthesizes results.
+
+**Quick Start:**
+```bash
+./scripts/setup-orchestrator.sh
+orchestrate agents deploy -n orchestrator
+orchestrate agents chat -n orchestrator
+```
+
+**Documentation:**
+- [Comprehensive Guide](agents/ORCHESTRATOR_README.md)
+- [Quick Start](agents/ORCHESTRATOR_QUICK_START.md)
+- [Implementation Summary](ORCHESTRATOR_SUMMARY.md)
+
+### Orchestrator Capabilities
+
+✅ **Intelligent Request Analysis** - Understands user intent and complexity  
+✅ **Smart Agent Delegation** - Routes to appropriate specialists  
+✅ **Real-Time Whiteboard** - Live progress tracking  
+✅ **Result Synthesis** - Combines outputs coherently  
+✅ **Conflict Resolution** - Handles agent disagreements  
+✅ **Multiple Strategies** - Single, parallel, sequential, conditional, iterative  
+
+**Example Use Cases:**
+- Comprehensive PR reviews (quality + security + cost)
+- Feature implementation with auto-review
+- Security audits with automated fixes
+- Complex multi-step workflows
+
+---
+
+## 🤖 Specialized Agents
+
+The system includes four expert agents managed by the Orchestrator:
+
+### 1. 🔍 Code Reviewer
+Reviews pull requests for code quality, KISS/DRY/SOLID principles, and coding standards.
+- [Documentation](agents/CODE_REVIEWER_README.md)
+- [Quick Start](agents/QUICK_START.md)
+- Setup: `./scripts/setup-code-reviewer.sh`
+
+### 2. 🛡️ Sentinel Security Agent
+Security expert for vulnerability scanning, SQL injection detection, and deployment log analysis.
+- [Documentation](agents/SENTINEL_README.md)
+- [Summary](SENTINEL_SUMMARY.md)
+- Setup: `./scripts/setup-sentinel.sh`
+
+### 3. 🏗️ Code Architect
+Software architect for feature implementation, bug fixes, and code modifications.
+- [Documentation](agents/ARCHITECT_README.md)
+- [Summary](ARCHITECT_SUMMARY.md)
+- Setup: `./scripts/setup-architect.sh`
+
+### 4. 💰 CFO (Chief Financial Officer)
+Financial analyst for cost estimation, token usage analysis, and ROI calculations.
+- [Documentation](agents/CFO_README.md)
+- [Summary](CFO_SUMMARY.md)
+- Setup: `./scripts/setup-cfo.sh`
+
+---
+
+## 🔧 MCP Toolkits
+
+The agents utilize several MCP (Model Context Protocol) toolkits:
 
 ### 1. GitHub Copilot MCP
 

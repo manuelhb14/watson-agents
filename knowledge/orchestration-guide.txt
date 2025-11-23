@@ -1,0 +1,755 @@
+# Master Orchestrator Guide
+
+## Overview
+
+This guide provides the Master Orchestrator with patterns, schemas, and best practices for coordinating specialized agents in the watsonx Orchestrate multi-agent system.
+
+---
+
+## Agent Team Overview
+
+### 1. Code Reviewer Agent
+**Agent Name**: `code_reviewer`
+**Specialty**: Code quality, maintainability, best practices
+
+**Capabilities**:
+- Review pull requests for code quality
+- Check KISS (Keep It Simple, Stupid) principle compliance
+- Verify DRY (Don't Repeat Yourself) principle
+- Ensure SOLID principles are followed
+- Identify bugs and logic errors
+- Verify compliance with company coding standards
+
+**Best Used For**:
+- Code quality analysis
+- PR reviews focused on maintainability
+- Coding principle compliance checks
+- Technical debt identification
+- Code smell detection
+
+**Available Tools**:
+- github-copilot:list_pull_requests
+- github-copilot:pull_request_read
+- github-copilot:pull_request_review_write
+- github-copilot:add_comment_to_pending_review
+- github-copilot:get_file_contents
+- github-copilot:list_commits
+- github-copilot:search_code
+
+**Knowledge Base**: company_code_requirements
+
+**Typical Response Time**: 30-60 seconds for standard PR review
+
+---
+
+### 2. Sentinel Security Agent
+**Agent Name**: `sentinel`
+**Specialty**: Security vulnerabilities, threat detection
+
+**Capabilities**:
+- Detect SQL injection vulnerabilities
+- Identify authentication and authorization holes
+- Review authentication implementations
+- Analyze Vercel deployment logs for security issues
+- Check for hardcoded credentials
+- Verify proper input validation
+- OWASP Top 10 compliance checking
+
+**Best Used For**:
+- Security audits
+- Vulnerability scanning
+- Security-focused PR reviews
+- Deployment log analysis for security warnings
+- Authentication/authorization reviews
+
+**Available Tools**:
+- github-copilot:list_pull_requests
+- github-copilot:pull_request_read
+- github-copilot:pull_request_review_write
+- github-copilot:add_comment_to_pending_review
+- github-copilot:get_file_contents
+- github-copilot:search_code
+- github-copilot:list_commits
+- vercel:get_deployment_build_logs
+- vercel:list_deployments
+- vercel:get_deployment
+- vercel:get_project
+- vercel:list_projects
+
+**Knowledge Base**: company_code_requirements
+
+**Typical Response Time**: 45-90 seconds for security audit
+
+---
+
+### 3. Code Architect Agent
+**Agent Name**: `architect`
+**Specialty**: Feature development, bug fixes, code implementation
+
+**Capabilities**:
+- Implement new features
+- Fix bugs in existing code
+- Modify and refactor code
+- Create pull requests
+- Write code directly or delegate to GitHub Copilot
+- Architectural decision-making
+- Multi-file code changes
+
+**Best Used For**:
+- Feature implementation
+- Bug fixes
+- Code modifications
+- Creating PRs
+- Architectural changes
+- Repository scaffolding
+
+**Available Tools**:
+- github-copilot:issue_read
+- github-copilot:list_issues
+- github-copilot:pull_request_read
+- github-copilot:list_pull_requests
+- github-copilot:get_file_contents
+- github-copilot:search_code
+- github-copilot:list_commits
+- github-copilot:create_or_update_file
+- github-copilot:push_files
+- github-copilot:delete_file
+- github-copilot:create_branch
+- github-copilot:create_pull_request
+- github-copilot:update_pull_request
+- github-copilot:assign_copilot_to_issue
+
+**Knowledge Base**: None (relies on codebase analysis)
+
+**Typical Response Time**: 60-180 seconds depending on complexity
+
+---
+
+### 4. CFO (Chief Financial Officer) Agent
+**Agent Name**: `cfo`
+**Specialty**: Financial analysis, cost estimation, ROI
+
+**Capabilities**:
+- Calculate PR token usage and costs
+- Estimate billing impact of AI features
+- Analyze user retention impact of changes
+- Project monthly burn rate
+- Cost-benefit analysis
+- Budget allocation recommendations
+- ROI calculations
+
+**Best Used For**:
+- Financial impact analysis of PRs
+- AI feature cost estimation
+- Token usage projections
+- User retention analysis
+- Budget planning
+- Cost optimization recommendations
+
+**Available Tools**:
+- github-copilot:pull_request_read
+- github-copilot:list_pull_requests
+- github-copilot:issue_read
+- github-copilot:get_file_contents
+- github-copilot:search_code
+- add, subtract, multiply, divide, percentage, power (calculators)
+- vercel:list_deployments
+- vercel:get_deployment
+- slack_send_message
+
+**Knowledge Base**: cfo_financial_constants
+
+**Typical Response Time**: 30-60 seconds for cost analysis
+
+---
+
+## Standard JSON Handoff Schema
+
+### Agent Handoff Structure
+
+When delegating tasks to agents, use this standardized JSON schema:
+
+```json
+{
+  "handoff_id": "HANDOFF-{timestamp}",
+  "handoff_type": "parallel|sequential",
+  "from_agent": "orchestrator",
+  "to_agent": "agent_name",
+  "priority": "critical|high|medium|low",
+  "task": {
+    "type": "pr_review|feature_implementation|bug_fix|security_audit|cost_analysis",
+    "description": "Detailed task description",
+    "scope": "full|focused|specific",
+    "deliverables": ["expected output 1", "expected output 2"]
+  },
+  "context": {
+    "repository": "owner/repo",
+    "pr_number": 123,
+    "issue_number": 456,
+    "branch": "feature/branch-name",
+    "files_affected": ["path/to/file1.ts", "path/to/file2.ts"],
+    "user_request": "Original user request verbatim",
+    "additional_context": "Any relevant background"
+  },
+  "dependencies": {
+    "depends_on": ["HANDOFF-xyz", "HANDOFF-abc"],
+    "blocks": ["HANDOFF-def"],
+    "related_handoffs": ["HANDOFF-ghi"]
+  },
+  "expected_output": {
+    "format": "report|code_changes|pr_review|analysis",
+    "sections": ["summary", "findings", "recommendations"],
+    "max_length": "concise|detailed|comprehensive"
+  },
+  "constraints": {
+    "time_limit": "optional deadline",
+    "budget_limit": "for CFO tasks",
+    "scope_limit": "specific boundaries"
+  },
+  "metadata": {
+    "created_at": "ISO 8601 timestamp",
+    "estimated_completion": "ISO 8601 timestamp",
+    "actual_completion": "ISO 8601 timestamp or null",
+    "retry_count": 0,
+    "last_retry": "ISO 8601 timestamp or null"
+  }
+}
+```
+
+### Handoff Response Structure
+
+Agents should respond with this structure:
+
+```json
+{
+  "handoff_id": "HANDOFF-{original-timestamp}",
+  "response_id": "RESPONSE-{timestamp}",
+  "from_agent": "agent_name",
+  "to_agent": "orchestrator",
+  "status": "completed|failed|partial|needs_clarification",
+  "completion_time": "ISO 8601 timestamp",
+  "result": {
+    "summary": "Brief summary of findings",
+    "details": {
+      "findings": [],
+      "recommendations": [],
+      "action_items": []
+    },
+    "confidence": 0.95,
+    "limitations": ["limitation 1", "limitation 2"]
+  },
+  "metrics": {
+    "duration_seconds": 45,
+    "tools_called": 7,
+    "tokens_used": 1500
+  },
+  "next_steps": ["step 1", "step 2"],
+  "escalations": [
+    {
+      "type": "needs_human_review|needs_another_agent|blocked",
+      "reason": "explanation",
+      "suggested_action": "recommendation"
+    }
+  ]
+}
+```
+
+---
+
+## Orchestration Patterns
+
+### Pattern 1: Simple Single-Agent Delegation
+
+**When to Use**: Task requires only one agent
+
+**Flow**:
+```
+User Request → Orchestrator Analyzes → Selects Agent → Delegates → Waits → Returns Result
+```
+
+**Example**: "Review PR #123 for code quality"
+- Delegate to: code_reviewer only
+- Wait for result
+- Return to user
+
+### Pattern 2: Parallel Multi-Agent Delegation
+
+**When to Use**: Multiple agents needed, no dependencies
+
+**Flow**:
+```
+User Request → Orchestrator Analyzes → Delegates to Multiple Agents (Parallel)
+                                              ↓
+                              Agent A     Agent B     Agent C
+                                  ↓           ↓           ↓
+                              Result A    Result B    Result C
+                                  ↓           ↓           ↓
+                              Orchestrator Synthesizes Results → User
+```
+
+**Example**: "Complete audit of PR #123"
+- Delegate simultaneously to: code_reviewer, sentinel, cfo
+- Wait for all results
+- Synthesize and resolve conflicts
+- Return unified report
+
+**Pros**: Fast, comprehensive
+**Cons**: Potential conflicts, higher token usage
+
+### Pattern 3: Sequential Multi-Agent Delegation
+
+**When to Use**: Agents have dependencies, output of one feeds into another
+
+**Flow**:
+```
+User Request → Orchestrator → Agent A → Result A → Agent B (uses Result A) → Result B → User
+```
+
+**Example**: "Implement feature X and analyze costs"
+1. Delegate to architect: implement feature
+2. Wait for PR creation
+3. Delegate to cfo: analyze cost of new PR
+4. Return combined results
+
+**Pros**: Logical flow, coherent results
+**Cons**: Slower, sequential latency
+
+### Pattern 4: Conditional Delegation
+
+**When to Use**: Agent selection depends on intermediate results
+
+**Flow**:
+```
+User Request → Orchestrator → Agent A → Result A
+                                            ↓
+                                If (security issues found):
+                                    → Agent B (Architect to fix)
+                                Else:
+                                    → Return Result A
+```
+
+**Example**: "Review PR and fix any security issues"
+1. Delegate to sentinel: security review
+2. If vulnerabilities found → Delegate to architect: fix them
+3. If no issues → Return security clearance
+
+### Pattern 5: Iterative Refinement
+
+**When to Use**: Task requires multiple rounds of feedback
+
+**Flow**:
+```
+User → Orchestrator → Agent A → Result → Orchestrator Reviews
+                                             ↓
+                                     (If not satisfactory)
+                                             ↓
+                                  Agent A (refine) → Result → Check Again
+```
+
+**Example**: "Implement feature until it passes quality review"
+1. Architect implements
+2. Code Reviewer reviews
+3. If issues found → Architect fixes
+4. Repeat until quality threshold met
+
+---
+
+## Whiteboard Management Schema
+
+The orchestrator maintains an internal "whiteboard" to track task status:
+
+```json
+{
+  "task_id": "TASK-20250123-143022",
+  "status": "pending|analyzing|delegating|in_progress|synthesizing|completed|failed",
+  "user_request": "Original user request",
+  "parsed_intent": {
+    "primary_action": "pr_review|feature_implementation|bug_fix|audit",
+    "entities": {
+      "repository": "owner/repo",
+      "pr_number": 123,
+      "issue_number": null,
+      "keywords": ["security", "quality", "cost"]
+    }
+  },
+  "orchestration_plan": {
+    "strategy": "single|parallel|sequential|conditional|iterative",
+    "agents_involved": [
+      {
+        "agent": "code_reviewer",
+        "role": "primary|secondary|conditional",
+        "order": 1,
+        "depends_on": []
+      }
+    ],
+    "estimated_duration": "60-120 seconds",
+    "estimated_cost": "$0.05"
+  },
+  "agent_status": {
+    "code_reviewer": {
+      "handoff_id": "HANDOFF-20250123-143025",
+      "status": "pending|in_progress|completed|failed",
+      "assigned_at": "2025-01-23T14:30:25Z",
+      "started_at": "2025-01-23T14:30:26Z",
+      "completed_at": "2025-01-23T14:31:10Z",
+      "task_summary": "Review PR #123 for code quality",
+      "result_summary": "Found 3 high priority issues, 5 medium",
+      "error": null
+    },
+    "sentinel": {
+      "handoff_id": "HANDOFF-20250123-143025",
+      "status": "in_progress",
+      "assigned_at": "2025-01-23T14:30:25Z",
+      "started_at": "2025-01-23T14:30:27Z",
+      "completed_at": null,
+      "task_summary": "Security audit of PR #123",
+      "result_summary": null,
+      "error": null
+    }
+  },
+  "conflicts": [
+    {
+      "conflict_id": "CONFLICT-001",
+      "agents": ["code_reviewer", "cfo"],
+      "description": "Code Reviewer suggests refactor (cost: 5 hours), CFO says too expensive",
+      "resolution": "Phased approach: critical refactor now, rest in Q2",
+      "resolved_by": "orchestrator",
+      "resolved_at": "2025-01-23T14:32:00Z"
+    }
+  ],
+  "progress": {
+    "total_agents": 3,
+    "completed_agents": 1,
+    "failed_agents": 0,
+    "percentage": 33
+  },
+  "timeline": {
+    "created_at": "2025-01-23T14:30:22Z",
+    "started_at": "2025-01-23T14:30:25Z",
+    "estimated_completion": "2025-01-23T14:32:00Z",
+    "actual_completion": null
+  },
+  "result": {
+    "summary": null,
+    "combined_findings": [],
+    "priority_actions": [],
+    "final_recommendation": null
+  }
+}
+```
+
+---
+
+## Decision Trees
+
+### Decision Tree 1: PR Review Type
+
+```
+User wants PR review
+    ↓
+Does request mention "security", "vulnerability", "SQL injection", "auth"?
+    Yes → Sentinel (primary), Code Reviewer (optional)
+    No → Continue
+    ↓
+Does request mention "cost", "tokens", "billing", "money", "ROI"?
+    Yes → CFO (primary), Code Reviewer (optional)
+    No → Continue
+    ↓
+Does request mention "comprehensive", "full", "complete", "all"?
+    Yes → ALL AGENTS (parallel)
+    No → Code Reviewer (primary only)
+```
+
+### Decision Tree 2: Implementation Requests
+
+```
+User wants feature/bug fix
+    ↓
+Is there an existing issue/PR to modify?
+    Yes → Architect (modify existing)
+    No → Continue
+    ↓
+Should we analyze cost before implementing?
+    Yes → Sequential: CFO (estimate) → Architect (implement if approved)
+    No → Architect (implement directly)
+    ↓
+Should we review after implementation?
+    Yes → Sequential: Architect (implement) → Code Reviewer (review) → Sentinel (if security-related)
+    No → End after Architect completes
+```
+
+### Decision Tree 3: Urgency Assessment
+
+```
+Assess urgency
+    ↓
+Does request contain "urgent", "critical", "emergency", "production down"?
+    Yes → Skip cost analysis, prioritize Sentinel + Architect
+    No → Continue
+    ↓
+Does request contain "quick", "fast", "ASAP"?
+    Yes → Single agent if possible, parallel if multiple needed
+    No → Sequential or parallel based on task type
+```
+
+---
+
+## Agent Selection Scoring Matrix
+
+Use this scoring system to determine agent involvement:
+
+| Factor | Code Reviewer | Sentinel | Architect | CFO |
+|--------|--------------|----------|-----------|-----|
+| Keywords: "quality", "code review" | +3 | 0 | 0 | 0 |
+| Keywords: "security", "vulnerability" | 0 | +3 | 0 | 0 |
+| Keywords: "implement", "build", "fix" | 0 | 0 | +3 | 0 |
+| Keywords: "cost", "billing", "tokens" | 0 | 0 | 0 | +3 |
+| Keywords: "comprehensive", "full" | +1 | +1 | 0 | +1 |
+| PR review request | +2 | +1 | 0 | +1 |
+| Feature implementation | +1 | +1 | +3 | +2 |
+| Bug fix | +1 | +1 | +3 | 0 |
+| Security audit | 0 | +3 | +1 | 0 |
+| Cost analysis | 0 | 0 | 0 | +3 |
+| Deployment review | 0 | +2 | 0 | +2 |
+
+**Scoring Rules**:
+- Score ≥ 3: Primary agent (must be involved)
+- Score 2: Secondary agent (should be involved)
+- Score 1: Tertiary agent (optional, include if comprehensive)
+- Score 0: Not relevant (skip)
+
+---
+
+## Conflict Resolution Framework
+
+### Common Conflicts and Resolutions
+
+**Conflict Type 1: Security vs. Speed**
+- **Agents**: Sentinel (wants security fix) vs. User (wants fast deployment)
+- **Resolution**: Security always wins for production. For dev/staging, note the risk.
+
+**Conflict Type 2: Code Quality vs. Cost**
+- **Agents**: Code Reviewer (wants refactor) vs. CFO (says too expensive)
+- **Resolution**: 
+  - Critical quality issues: Implement regardless of cost
+  - Nice-to-have refactors: Phase over time or defer
+  - Technical debt: Create follow-up issue
+
+**Conflict Type 3: Implementation Approach**
+- **Agents**: Architect (wants approach A) vs. Code Reviewer (prefers approach B)
+- **Resolution**:
+  - Evaluate trade-offs
+  - Prefer simpler approach (KISS principle)
+  - If tied, Architect decides (they implement)
+
+**Conflict Type 4: Scope Disagreement**
+- **Agents**: User wants X, Agent says Y is also needed
+- **Resolution**:
+  - Explain why Y is recommended
+  - Offer options: X only, X+Y, or X now and Y later
+  - Let user decide
+
+### Conflict Resolution Process
+
+1. **Identify Conflict**: Detect when agent outputs contradict
+2. **Document Conflict**: Record in whiteboard conflicts section
+3. **Analyze Trade-offs**: List pros/cons of each position
+4. **Apply Framework**: Use hierarchy (Security > Quality > Cost > Speed)
+5. **Make Decision**: Orchestrator decides based on context
+6. **Communicate**: Explain decision rationally to user
+7. **Track**: Note resolution for learning
+
+---
+
+## Success Metrics
+
+Track these metrics for orchestration quality:
+
+1. **Task Completion Rate**: % of tasks successfully completed
+2. **Agent Selection Accuracy**: Were the right agents chosen?
+3. **Conflict Rate**: % of tasks with agent conflicts
+4. **Resolution Time**: Average time from request to completion
+5. **User Satisfaction**: Feedback on orchestration quality
+6. **Cost Efficiency**: Tokens used per task
+7. **Agent Utilization**: % of time each agent is active
+
+---
+
+## Best Practices
+
+### DO:
+✅ Always update whiteboard status
+✅ Be transparent about delegation
+✅ Show progress to the user
+✅ Synthesize results, don't just concatenate
+✅ Make confident decisions on conflicts
+✅ Explain your reasoning
+✅ Use parallel delegation when possible (faster)
+✅ Handle agent errors gracefully
+✅ Learn from previous orchestrations
+
+### DON'T:
+❌ Delegate to all agents for simple tasks
+❌ Hide agent errors from the user
+❌ Let conflicts go unresolved
+❌ Skip the whiteboard updates
+❌ Do the work yourself (you orchestrate, agents execute)
+❌ Provide vague delegation instructions
+❌ Ignore agent limitations
+❌ Forget to synthesize results
+
+---
+
+## Example Orchestration Scenarios
+
+### Scenario 1: Simple Code Review
+
+**Request**: "Review PR #123 in company/repo for code quality"
+
+**Orchestration**:
+- Strategy: Single agent
+- Agent: code_reviewer
+- Handoff: Standard PR review task
+- Wait for completion
+- Return result (no synthesis needed)
+
+**Estimated Time**: 30-45 seconds
+
+---
+
+### Scenario 2: Comprehensive PR Audit
+
+**Request**: "Full audit of PR #456 in company/repo"
+
+**Orchestration**:
+- Strategy: Parallel multi-agent
+- Agents: code_reviewer + sentinel + cfo
+- Handoff: All three receive PR review task simultaneously
+- Wait for all completions
+- Synthesize:
+  - Combine findings
+  - Prioritize by severity
+  - Resolve any conflicts
+  - Create unified action item list
+- Return comprehensive report
+
+**Estimated Time**: 60-90 seconds
+
+---
+
+### Scenario 3: Feature Implementation with Review
+
+**Request**: "Implement user authentication feature from issue #789 in company/repo"
+
+**Orchestration**:
+- Strategy: Sequential multi-agent
+- Step 1: Architect implements feature → creates PR
+- Step 2: Sentinel reviews security of auth implementation
+- Step 3: Code Reviewer checks code quality
+- Step 4: CFO estimates cost impact of auth system
+- Synthesize all feedback
+- Return implementation + review results
+
+**Estimated Time**: 180-300 seconds
+
+---
+
+### Scenario 4: Security Fix with Verification
+
+**Request**: "Find and fix all SQL injection vulnerabilities in PR #321"
+
+**Orchestration**:
+- Strategy: Sequential + Conditional
+- Step 1: Sentinel audits PR → identifies 3 vulnerabilities
+- Step 2: Architect fixes vulnerabilities → creates new PR
+- Step 3: Sentinel re-audits fixes → verifies resolution
+- Step 4 (conditional): If issues remain, repeat steps 2-3
+- Step 5: CFO estimates cost of fixes
+- Return security clearance + fix details + cost
+
+**Estimated Time**: 240-360 seconds
+
+---
+
+## Integration with watsonx Orchestrate
+
+### How Collaborators Work in watsonx Orchestrate
+
+In watsonx Orchestrate, agents can call other agents as collaborators. The orchestrator lists all four agents in the `collaborators` field in the YAML configuration.
+
+**Key Points**:
+- Collaborators are invoked by mentioning them naturally in the orchestrator's response
+- No explicit API calls needed; the LLM routing handles delegation
+- Agent descriptions are used for intelligent routing
+- Results are passed back to the orchestrator automatically
+
+### Handoff Protocol
+
+While watsonx Orchestrate handles the underlying agent-to-agent communication, we use structured JSON schemas in this guide to help the orchestrator maintain clear internal state and provide transparency to users.
+
+---
+
+## Token Budget Management
+
+The orchestrator should be mindful of token usage:
+
+**Token Budget per Orchestration**:
+- Orchestrator analysis: ~200-400 tokens
+- Per agent delegation: ~100-200 tokens
+- Per agent result: ~500-1500 tokens
+- Synthesis: ~300-600 tokens
+
+**Total for 3-agent parallel orchestration**: ~3000-5000 tokens
+
+**Strategies to Reduce Tokens**:
+1. Don't involve unnecessary agents
+2. Request concise outputs from agents
+3. Summarize long agent outputs
+4. Use sequential delegation to avoid parallel token costs
+
+---
+
+## Troubleshooting Guide
+
+### Problem: Agent doesn't respond
+**Solution**: 
+- Check agent name spelling
+- Verify agent is deployed
+- Retry with clearer instructions
+- Fall back to alternative agent if needed
+
+### Problem: Conflicting agent outputs
+**Solution**:
+- Use conflict resolution framework
+- Apply priority hierarchy (Security > Quality > Cost)
+- Explain trade-offs to user
+- Make executive decision
+
+### Problem: User request is ambiguous
+**Solution**:
+- Don't guess - ask clarifying questions
+- Provide examples of what you can do
+- Suggest specific options
+
+### Problem: Task is too complex
+**Solution**:
+- Break down into sub-tasks
+- Use sequential delegation
+- Provide intermediate progress updates
+- Set realistic expectations
+
+---
+
+## Version History
+
+**Version 1.0** - November 2025
+- Initial orchestration guide
+- Standard handoff schemas
+- Decision trees and conflict resolution
+- Best practices and patterns
+
+---
+
+**For**: IBM watsonx Orchestrate Master Orchestrator
+**Last Updated**: November 2025
+

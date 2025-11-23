@@ -1,0 +1,22 @@
+spec_version: v1
+name: orchestration_guide
+description: |
+  Comprehensive orchestration guide for the Master Orchestrator agent containing agent handoff schemas, 
+  coordination patterns, decision trees, conflict resolution frameworks, and best practices for managing 
+  multiple specialized agents (Code Reviewer, Sentinel, Architect, CFO) in complex engineering workflows.
+
+documents:
+  - path: orchestration-guide.txt
+    url: orchestration-guide.txt
+
+conversational_search_tool:
+  query_source: Agent  # Agent-driven queries (dynamic mode)
+  generation:
+    enabled: true
+    llm: watsonx/meta-llama/llama-3-2-90b-vision-instruct
+  retrieval:
+    retrieval_confidence_threshold: "0.5"
+    max_docs_passed_to_llm: 5
+  citations:
+    citations_shown: 3
+
