@@ -375,6 +375,106 @@ Example queries:
 
 ---
 
+### 4. Code Architect Agent
+
+**File:** `agents/architect.yaml`
+
+An expert software architect agent that develops features, fixes bugs, and modifies code using GitHub Copilot tools. Can write code directly or intelligently delegate complex tasks to GitHub Copilot.
+
+**Key Features:**
+- ✅ Implement new features from issues
+- ✅ Fix bugs in pull requests
+- ✅ Write and modify code directly
+- ✅ Delegate complex tasks to GitHub Copilot
+- ✅ Create and manage pull requests
+- ✅ Analyze codebases and suggest improvements
+
+**Quick Setup:**
+
+```bash
+bash scripts/setup-architect.sh
+orchestrate agents deploy -n architect
+```
+
+Or manually:
+
+```bash
+orchestrate agents import -f agents/architect.yaml
+orchestrate agents deploy -n architect
+```
+
+**Test the agent:**
+
+```bash
+orchestrate agents chat -n architect
+```
+
+Example prompts:
+
+- "Help me implement issue #42 in myorg/myrepo. It's about adding user authentication."
+- "Fix the bugs in pull request #123 in myorg/myrepo"
+- "Add a new API endpoint for user preferences in myorg/myrepo"
+- "Refactor the database layer in myorg/myrepo (will delegate to Copilot)"
+
+**Documentation:**
+- Full Guide: `agents/ARCHITECT_README.md`
+- Quick Start: `agents/ARCHITECT_QUICK_START.md`
+
+---
+
+### 5. CFO (Chief Financial Officer) Agent
+
+**File:** `agents/cfo.yaml`
+
+An expert financial analyst that calculates the impact of PRs on costs, estimates billing impact of AI features based on token usage, and analyzes effects on user retention and revenue.
+
+**Key Features:**
+- 💰 Calculate financial impact of pull requests
+- 🤖 Estimate AI feature costs based on token usage
+- 📈 Analyze user retention impact of code changes
+- 💡 Provide cost optimization recommendations
+- 🎯 ROI analysis for features and engineering decisions
+- 📊 Budget projections and burn rate analysis
+
+**Quick Setup:**
+
+```bash
+bash scripts/setup-cfo.sh
+orchestrate agents deploy -n cfo
+```
+
+Or manually:
+
+```bash
+# Import calculator tools (if not already imported)
+orchestrate tools import -k native -f tools/calculator.py
+
+# Import knowledge base
+orchestrate knowledge-bases import -f knowledge/cfo-financial-kb.yaml
+
+# Import agent
+orchestrate agents import -f agents/cfo.yaml
+orchestrate agents deploy -n cfo
+```
+
+**Test the agent:**
+
+```bash
+orchestrate agents chat -n cfo
+```
+
+Example prompts:
+
+- "Analyze the financial impact of pull request #123 in myorg/myrepo"
+- "Estimate costs for the AI feature in issue #456 at 1K, 10K, and 100K users"
+- "Review recent PRs in myorg/myrepo and analyze their impact on user retention"
+- "Compare costs between using Llama 3.2 90B vs GPT-4 for our chatbot feature"
+
+**Documentation:**
+- Full Guide: `agents/CFO_README.md`
+
+---
+
 ## Useful Commands
 
 ### List all toolkits
