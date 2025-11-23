@@ -12,6 +12,10 @@ Enables GitHub repository operations including creating issues, managing pull re
 
 Provides database operations for Supabase projects.
 
+### 3. Vercel MCP
+
+Manages Vercel projects, deployments, and provides access to Vercel documentation.
+
 ---
 
 ## Setup Instructions
@@ -45,6 +49,9 @@ bash scripts/setup-github.sh
 
 # Set up Supabase MCP
 bash scripts/setup-supabase.sh
+
+# Set up Vercel MCP
+bash scripts/setup-vercel.sh
 ```
 
 That's it! The scripts will handle all the imports and credential configuration automatically.
@@ -75,6 +82,11 @@ GITHUB_TOKEN=your_actual_github_token
 # Supabase MCP Configuration
 SUPABASE_PROJECT_REF=rdvjbhyasktribzraiuq
 SUPABASE_ACCESS_TOKEN=your_actual_supabase_token
+
+# Vercel MCP Configuration
+VERCEL_TOKEN=your_actual_vercel_token
+VERCEL_TEAM_SLUG=manuelhb14s-projects
+VERCEL_PROJECT_SLUG=watsonx-test-app
 ```
 
 **Note:** The `.env` file is ignored by git to keep your credentials secure.
@@ -211,6 +223,63 @@ orchestrate toolkits import \
 
 ---
 
+### 3. Vercel MCP Setup
+
+**Connection File:** `connections/vercel.yaml`
+
+**Project:** `manuelhb14s-projects/watsonx-test-app`
+
+Step 1: Import the connection
+
+```bash
+orchestrate connections import -f connections/vercel.yaml
+```
+
+Step 2: Set your Vercel credentials
+
+```bash
+orchestrate connections set-credentials -a vercel_mcp --env draft \
+  -e "Authorization=Bearer your_vercel_access_token"
+```
+
+Step 3: Import the Vercel toolkit
+
+The setup script automatically constructs the project-specific MCP URL using your team and project slugs.
+
+```bash
+orchestrate toolkits import \
+  --kind mcp \
+  --name vercel \
+  --description "Vercel MCP toolkit for managing projects and deployments" \
+  --url "https://mcp.vercel.com/manuelhb14s-projects/watsonx-test-app" \
+  --transport "streamable_http" \
+  --tools "*" \
+  --app-id "vercel_mcp"
+```
+
+**Available Tools (10 total):**
+
+- `vercel:search_vercel_documentation` - Search the Vercel documentation
+- `vercel:list_projects` - List all Vercel projects for a user (with a max of 50)
+- `vercel:get_project` - Get a specific project in Vercel
+- `vercel:list_teams` - List the user's teams
+- `vercel:list_deployments` - List all deployments for a project
+- `vercel:get_deployment` - Get a specific deployment by ID or URL
+- `vercel:get_deployment_build_logs` - Get the build logs of a deployment by deployment ID or URL
+- `vercel:get_access_to_vercel_url` - Creates a temporary shareable link that bypasses authentication for protected Vercel deployments
+- `vercel:web_fetch_vercel_url` - Fetches a Vercel deployment URL and returns the response
+- `vercel:check_domain_availability_and_price` - Check if domain names are available for purchase and get pricing information
+
+**Getting your Vercel Access Token:**
+
+1. Go to [Vercel Account Settings - Tokens](https://vercel.com/account/tokens)
+2. Click "Create Token"
+3. Give it a name (e.g., "watsonx-orchestrate")
+4. Set the scope to the appropriate level
+5. Copy the token immediately (it won't be shown again)
+
+---
+
 ## Agents
 
 ### 1. GitHub Issue Creator Agent
@@ -273,6 +342,39 @@ Example queries:
 
 ---
 
+### 3. Vercel Manager Agent
+
+**File:** `agents/vercel-manager.yaml`
+
+An agent that manages Vercel projects and deployments using the Vercel MCP toolkit.
+
+**Quick import:**
+
+```bash
+bash scripts/import-vercel-agent.sh
+```
+
+Or manually:
+
+```bash
+orchestrate agents import -f agents/vercel-manager.yaml
+```
+
+**Test the agent:**
+
+```bash
+orchestrate chat start
+```
+
+Example queries:
+
+- "List my Vercel deployments"
+- "Show me the latest deployment logs"
+- "What is the status of my project?"
+- "Search Vercel docs for deployment configuration"
+
+---
+
 ## Useful Commands
 
 ### List all toolkits
@@ -284,7 +386,7 @@ orchestrate toolkits list -v
 ### List all tools (including from toolkits)
 
 ```bash
-orchestrate tools list -v
+orchestrate tools list
 ```
 
 ### List all connections
@@ -315,15 +417,19 @@ orchestrate toolkits remove -n toolkit-name
 watsonx-agents/
 ├── agents/
 │   ├── github-issue-creator.yaml     # GitHub issue creator agent
-│   └── supabase-table-reader.yaml    # Supabase table reader agent
+│   ├── supabase-table-reader.yaml    # Supabase table reader agent
+│   └── vercel-manager.yaml           # Vercel manager agent
 ├── connections/
 │   ├── github.yaml                   # GitHub connection configuration
-│   └── supabase.yaml                 # Supabase connection configuration
+│   ├── supabase.yaml                 # Supabase connection configuration
+│   └── vercel.yaml                   # Vercel connection configuration
 ├── scripts/
 │   ├── setup-github.sh               # Automated GitHub setup script
 │   ├── setup-supabase.sh             # Automated Supabase setup script
+│   ├── setup-vercel.sh               # Automated Vercel setup script
 │   ├── import-github-agent.sh        # Import GitHub agent helper
-│   └── import-supabase-agent.sh      # Import Supabase agent helper
+│   ├── import-supabase-agent.sh      # Import Supabase agent helper
+│   └── import-vercel-agent.sh        # Import Vercel agent helper
 ├── .env                              # Your credentials (not committed)
 ├── .env.example                      # Template for credentials
 ├── .gitignore                        # Git ignore file
@@ -351,6 +457,16 @@ watsonx-agents/
 - **SUPABASE_PROJECT_REF**: `rdvjbhyasktribzraiuq`
 - **SUPABASE_ACCESS_TOKEN**: Your Supabase access token
   - Get it from: https://supabase.com/dashboard/project/rdvjbhyasktribzraiuq/settings/api
+
+### Vercel
+
+- **VERCEL_TOKEN**: Your Vercel access token
+  - Get it from: <https://vercel.com/account/tokens>
+  - Required scopes: Full access or specific project access
+- **VERCEL_TEAM_SLUG**: `manuelhb14s-projects`
+  - Your Vercel team/account slug
+- **VERCEL_PROJECT_SLUG**: `watsonx-test-app`
+  - Your Vercel project identifier
 
 ---
 
