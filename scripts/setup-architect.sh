@@ -50,7 +50,7 @@ if [ "$AGENT_EXISTS" -gt 0 ]; then
     echo
     if [[ $REPLY =~ ^[Yy]$ ]]; then
         echo "Removing existing agent..."
-        orchestrate agents remove --name architect
+        orchestrate agents remove --kind native --name architect
         echo "✅ Removed existing agent"
     else
         echo "Skipping agent import"
